@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI 产品方案 · 王荔倩</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Rubik:wght@300;400;500;600;700&family=Fira+Code:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --pink:   #FF4D6D;
+  --blue:   #0EA5E9;
+  --amber:  #F59E0B;
+  --green:  #22C55E;
+  --purple: #8B5CF6;
+  --dark:   #0F172A;
+  --muted:  #64748B;
+  --light:  #F8FAFC;
+  --white:  #FFFFFF;
+  --card:   rgba(255,255,255,0.92);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;height:100%;overflow:hidden;background:#F8FAFC;}
+
+/* dot-grid background */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;
+  background-image:radial-gradient(#CBD5E1 1.2px,transparent 1.2px);
+  background-size:28px 28px;
+  opacity:.45;pointer-events:none;
+}
+
+/* ── Slide Engine ── */
+.deck{
+  position:relative;z-index:1;
+  width:100%;height:100vh;
+  overflow-y:scroll;scroll-snap-type:y mandatory;
+  scroll-behavior:smooth;
+}
+.slide{
+  width:100%;height:100vh;
+  scroll-snap-align:start;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;flex-shrink:0;
+}
+
+/* ── Top Nav Bar ── */
+#topnav{
+  position:fixed;top:0;left:0;right:0;height:52px;z-index:100;
+  background:rgba(255,255,255,0.88);backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(0,0,0,0.07);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 32px;
+}
+.nav-brand{font-family:'Outfit',sans-serif;font-weight:800;font-size:15px;color:var(--dark);letter-spacing:-0.02em;}
+.nav-brand span{color:var(--pink);}
+.nav-steps{display:flex;gap:4px;align-items:center;}
+.nav-step{
+  width:28px;height:28px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Fira Code',monospace;font-size:11px;font-weight:600;
+  color:var(--muted);background:transparent;
+  border:1.5px solid #E2E8F0;cursor:pointer;transition:all 0.2s;
+}
+.nav-step.active{background:var(--pink);color:#fff;border-color:var(--pink);transform:scale(1.1);}
+.nav-step:hover:not(.active){border-color:var(--pink);color:var(--pink);}
+
+/* progress bar */
+#progress-bar{
+  position:fixed;top:0;left:0;z-index:200;height:3px;
+  background:linear-gradient(90deg,var(--pink),var(--blue));
+  transition:width 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  border-radius:0 2px 2px 0;
+}
+
+/* ── Fonts ── */
+.display{font-family:'Outfit',sans-serif;}
+.body-font{font-family:'Rubik',sans-serif;}
+.mono{font-family:'Fira Code',monospace;}
+.cn{font-family:'Noto Sans SC',sans-serif;}
+
+/* ── Slide Backgrounds ── */
+.s-white{background:#FFFFFF;}
+.s-pink{background:linear-gradient(145deg,#FFF5F7 0%,#FFF1F4 100%);}
+.s-blue{background:linear-gradient(145deg,#F0F9FF 0%,#EFF6FF 100%);}
+.s-amber{background:linear-gradient(145deg,#FFFBEB 0%,#FEF9C3 60%,#FFF8F0 100%);}
+.s-green{background:linear-gradient(145deg,#F0FDF4 0%,#ECFDF5 100%);}
+.s-purple{background:linear-gradient(145deg,#FAF5FF 0%,#F3E8FF 100%);}
+
+/* ── Decorative Big Number ── */
+.deco-num{
+  position:absolute;font-family:'Outfit',sans-serif;font-weight:900;
+  color:rgba(0,0,0,0.035);line-height:1;pointer-events:none;user-select:none;
+}
+
+/* ── Cards ── */
+.card{
+  background:var(--card);border-radius:20px;
+  border:1px solid rgba(0,0,0,0.07);
+  box-shadow:0 4px 24px rgba(0,0,0,0.06);
+  transition:transform 0.22s ease,box-shadow 0.22s ease;
+}
+.card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,0.1);}
+
+/* tag strip */
+.tag{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:100px;font-size:11px;font-weight:700;font-family:'Rubik',sans-serif;letter-spacing:0.04em;}
+.tag-pink{background:#FFF0F3;color:var(--pink);border:1.5px solid #FFB3C1;}
+.tag-blue{background:#E0F2FE;color:#0369A1;border:1.5px solid #BAE6FD;}
+.tag-amber{background:#FEF9C3;color:#92400E;border:1.5px solid #FDE68A;}
+.tag-green{background:#DCFCE7;color:#166534;border:1.5px solid #86EFAC;}
+.tag-purple{background:#F3E8FF;color:#6D28D9;border:1.5px solid #DDD6FE;}
+
+/* Accent left border card */
+.a-card{padding:20px 20px 20px 24px;position:relative;}
+.a-card::before{content:'';position:absolute;left:0;top:16px;bottom:16px;width:4px;border-radius:0 4px 4px 0;}
+.a-pink::before{background:var(--pink);}
+.a-blue::before{background:var(--blue);}
+.a-amber::before{background:var(--amber);}
+.a-green::before{background:var(--green);}
+.a-purple::before{background:var(--purple);}
+
+/* scene number badge */
+.badge{width:34px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Fira Code',monospace;font-size:13px;font-weight:700;flex-shrink:0;}
+.badge-pink{background:#FFF0F3;color:var(--pink);}
+.badge-blue{background:#E0F2FE;color:#0284C7;}
+.badge-amber{background:#FEF9C3;color:#D97706;}
+.badge-green{background:#DCFCE7;color:#16A34A;}
+
+/* ── Metric chip ── */
+.chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:8px;font-size:11px;font-family:'Fira Code',monospace;font-weight:500;margin-top:10px;}
+.chip-pink{background:#FFF0F3;color:var(--pink);}
+.chip-blue{background:#E0F2FE;color:#0284C7;}
+.chip-amber{background:#FEF9C3;color:#D97706;}
+.chip-green{background:#DCFCE7;color:#16A34A;}
+.chip-purple{background:#F3E8FF;color:#7C3AED;}
+
+/* ── Arrows ── */
+.flow-arrow{color:#CBD5E1;font-size:20px;flex-shrink:0;}
+
+/* ── Animations ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes shimmer{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+
+.slide.active .au{animation:fadeUp 0.55s ease both;}
+.slide.active .ai{animation:fadeIn 0.55s ease both;}
+.d1{animation-delay:0.05s}.d2{animation-delay:0.15s}.d3{animation-delay:0.25s}
+.d4{animation-delay:0.35s}.d5{animation-delay:0.45s}.d6{animation-delay:0.55s}
+.d7{animation-delay:0.65s}.d8{animation-delay:0.75s}
+
+.shimmer-text{
+  background:linear-gradient(90deg,var(--pink),var(--blue),var(--amber),var(--pink));
+  background-size:200% auto;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:shimmer 4s linear infinite;
+}
+
+.float{animation:floatY 4s ease-in-out infinite;}
+
+/* ── kbd hint ── */
+#hint{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-family:'Rubik',sans-serif;}
+.kbd{border:1.5px solid #E2E8F0;border-radius:6px;padding:2px 8px;font-family:'Fira Code',monospace;font-size:11px;color:var(--muted);background:#fff;}
+</style>
+</head>
+<body>
+
+<!-- Progress bar -->
+<div id="progress-bar" style="width:14.28%;"></div>
+
+<!-- Top nav -->
+<div id="topnav">
+  <div class="nav-brand display">AI 产品方案<span> ·</span> 王荔倩</div>
+  <div class="nav-steps">
+    <div class="nav-step active" onclick="goTo(0)">1</div>
+    <div class="nav-step" onclick="goTo(1)">2</div>
+    <div class="nav-step" onclick="goTo(2)">3</div>
+    <div class="nav-step" onclick="goTo(3)">4</div>
+    <div class="nav-step" onclick="goTo(4)">5</div>
+    <div class="nav-step" onclick="goTo(5)">6</div>
+    <div class="nav-step" onclick="goTo(6)">7</div>
+  </div>
+</div>
+
+<div id="hint">
+  <span class="kbd">↑</span><span class="kbd">↓</span>
+  <span>翻页 &nbsp;|&nbsp; 点击右上数字跳转</span>
+</div>
+
+<div class="deck" id="deck">
+
+<!-- ══════════════════════════════════════════
+     SLIDE 1 · COVER
+══════════════════════════════════════════ -->
+<div class="slide s-white" id="s0" style="padding-top:52px;">
+  <div class="deco-num" style="font-size:40vw;bottom:-10%;right:-5%;opacity:0.025;">AI</div>
+
+  <!-- diagonal color block -->
+  <div style="position:absolute;top:0;right:0;width:42%;height:100%;background:linear-gradient(160deg,#FFF5F7 0%,#FFE4EA 100%);clip-path:polygon(15% 0,100% 0,100% 100%,0% 100%);z-index:0;"></div>
+
+  <div style="max-width:1100px;width:100%;padding:32px 40px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;position:relative;z-index:1;">
+    <!-- Left -->
+    <div>
+      <div class="au d1" style="margin-bottom:20px;">
+        <span class="tag tag-pink">抖音本地生活服务 · AI产品效能运营</span>
+      </div>
+
+      <h1 class="display au d2" style="font-size:clamp(38px,4.5vw,62px);font-weight:900;color:var(--dark);line-height:1.1;letter-spacing:-0.03em;margin-bottom:16px;">
+        AI 工具建设<br/>
+        <span class="shimmer-text">产品方案</span>
+      </h1>
+
+      <div class="au d3" style="width:60px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--pink),var(--blue));margin-bottom:20px;"></div>
+
+      <p class="body-font au d4" style="font-size:15px;color:var(--muted);line-height:1.8;max-width:400px;">
+        围绕 <strong style="color:var(--dark);">BD 作业提效</strong> × <strong style="color:var(--dark);">商家营销转化</strong> 两大方向，拆解可落地的 AI 原子场景与产品路径
+      </p>
+
+      <div class="au d5" style="display:flex;gap:10px;margin-top:28px;flex-wrap:wrap;">
+        <span class="tag tag-blue">12+ 原子场景</span>
+        <span class="tag tag-green">3 个落地项目</span>
+        <span class="tag tag-amber">数据驱动迭代</span>
+      </div>
+    </div>
+
+    <!-- Right stats -->
+    <div class="au d4" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div class="card" style="padding:24px;text-align:center;">
+        <div class="display" style="font-size:42px;font-weight:900;color:var(--pink);">2</div>
+        <div class="body-font" style="font-size:13px;color:var(--muted);margin-top:4px;">核心方向</div>
+        <div style="height:2px;background:linear-gradient(90deg,var(--pink),transparent);border-radius:1px;margin-top:12px;"></div>
+      </div>
+      <div class="card" style="padding:24px;text-align:center;">
+        <div class="display" style="font-size:42px;font-weight:900;color:var(--blue);">12<span style="font-size:24px;">+</span></div>
+        <div class="body-font" style="font-size:13px;color:var(--muted);margin-top:4px;">原子场景</div>
+        <div style="height:2px;background:linear-gradient(90deg,var(--blue),transparent);border-radius:1px;margin-top:12px;"></div>
+      </div>
+      <div class="card" style="padding:24px;text-align:center;">
+        <div class="display" style="font-size:42px;font-weight:900;color:var(--amber);">91<span style="font-size:22px;">%</span></div>
+        <div class="body-font" style="font-size:13px;color:var(--muted);margin-top:4px;">意图识别准确率</div>
+        <div style="height:2px;background:linear-gradient(90deg,var(--amber),transparent);border-radius:1px;margin-top:12px;"></div>
+      </div>
+      <div class="card" style="padding:24px;text-align:center;">
+        <div class="display" style="font-size:42px;font-weight:900;color:var(--green);">↑5x</div>
+        <div class="body-font" style="font-size:13px;color:var(--muted);margin-top:4px;">线索建档效率</div>
+        <div style="height:2px;background:linear-gradient(90deg,var(--green),transparent);border-radius:1px;margin-top:12px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 2 · 岗位理解
+══════════════════════════════════════════ -->
+<div class="slide s-pink" id="s1" style="padding-top:52px;">
+  <div class="deco-num" style="font-size:30vw;bottom:-15%;left:-5%;">理解</div>
+  <div style="max-width:1100px;width:100%;padding:32px 40px;position:relative;z-index:1;">
+
+    <div class="au d1" style="margin-bottom:24px;">
+      <span class="tag tag-pink" style="margin-bottom:10px;display:inline-flex;">岗位理解</span>
+      <h2 class="display" style="font-size:32px;font-weight:800;color:var(--dark);letter-spacing:-0.02em;">这个岗位要做什么？</h2>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+
+      <!-- Dir 1 -->
+      <div class="card au d2" style="padding:28px;border-top:4px solid var(--pink);">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+          <div style="width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--pink),#FF8FAD);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div>
+            <div class="mono" style="font-size:10px;color:var(--pink);font-weight:600;letter-spacing:0.08em;text-transform:uppercase;">方向一</div>
+            <div class="display" style="font-weight:800;font-size:17px;color:var(--dark);">BD 作业 AI 提效（对内）</div>
+          </div>
+        </div>
+        <p class="body-font" style="font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:16px;">给平台 BD / 销售人员配备 AI 工具，让他们找商家、邀约、答疑、推活动更快更准</p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+          <span class="tag tag-pink" style="font-size:11px;">业务知识问答</span>
+          <span class="tag tag-pink" style="font-size:11px;">邀约话术生成</span>
+          <span class="tag tag-pink" style="font-size:11px;">活动匹配推荐</span>
+        </div>
+        <div style="padding:10px 14px;background:#FFF5F7;border-radius:10px;font-size:12px;color:var(--muted);">
+          核心指标：<strong style="color:var(--pink);">AI 作业渗透率 · BD 作业耗时 ↓</strong>
+        </div>
+      </div>
+
+      <!-- Dir 2 -->
+      <div class="card au d3" style="padding:28px;border-top:4px solid var(--amber);">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+          <div style="width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--amber),#EF4444);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          <div>
+            <div class="mono" style="font-size:10px;color:var(--amber);font-weight:600;letter-spacing:0.08em;text-transform:uppercase;">方向二</div>
+            <div class="display" style="font-weight:800;font-size:17px;color:var(--dark);">商家营销工具（对外）</div>
+          </div>
+        </div>
+        <p class="body-font" style="font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:16px;">给商家提供 AI 辅助的营销工具，自助策划活动、提升消费者支付转化</p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+          <span class="tag tag-amber" style="font-size:11px;">优惠券智能设置</span>
+          <span class="tag tag-amber" style="font-size:11px;">拼单返现</span>
+          <span class="tag tag-amber" style="font-size:11px;">免单工具</span>
+        </div>
+        <div style="padding:10px 14px;background:#FFFBEB;border-radius:10px;font-size:12px;color:var(--muted);">
+          核心指标：<strong style="color:var(--amber);">支付转化率 · 工具使用率 · 增量 GMV</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flow strip -->
+    <div class="card au d4" style="padding:16px 24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div style="padding:8px 16px;border-radius:10px;background:#FFF0F3;color:var(--pink);font-size:13px;font-weight:600;font-family:'Rubik',sans-serif;">BD 用 AI 高效邀商家</div>
+      <span class="flow-arrow">→</span>
+      <div style="padding:8px 16px;border-radius:10px;background:#FEF9C3;color:#92400E;font-size:13px;font-weight:600;font-family:'Rubik',sans-serif;">商家用 AI 工具做活动</div>
+      <span class="flow-arrow">→</span>
+      <div style="padding:8px 16px;border-radius:10px;background:#DCFCE7;color:#166534;font-size:13px;font-weight:600;font-family:'Rubik',sans-serif;">消费者转化 ↑</div>
+      <span class="flow-arrow">→</span>
+      <div style="padding:8px 16px;border-radius:10px;background:#E0F2FE;color:#0369A1;font-size:13px;font-weight:600;font-family:'Rubik',sans-serif;">数据回流 · 双向优化</div>
+      <div style="margin-left:auto;font-size:12px;color:var(--muted);font-family:'Rubik',sans-serif;">两侧协同 · GMV 增长闭环</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 3 · BD AI 工具
+══════════════════════════════════════════ -->
+<div class="slide s-white" id="s2" style="padding-top:52px;">
+  <div class="deco-num" style="font-size:28vw;bottom:-18%;right:-4%;">BD</div>
+  <div style="max-width:1100px;width:100%;padding:28px 40px;position:relative;z-index:1;">
+
+    <div class="au d1" style="display:flex;align-items:center;gap:14px;margin-bottom:24px;flex-wrap:wrap;">
+      <div style="width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--pink),#FF8FAD);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      </div>
+      <div>
+        <div class="mono" style="font-size:11px;color:var(--pink);font-weight:600;">方向一 · BD AI 工具</div>
+        <h2 class="display" style="font-size:26px;font-weight:800;color:var(--dark);letter-spacing:-0.02em;">BD 全链路提效场景</h2>
+      </div>
+      <div style="margin-left:auto;" class="body-font">
+        <span style="font-size:12px;color:var(--muted);">找商家 → 触达 → 商谈 → 日常维护</span>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">
+
+      <div class="card a-card a-pink au d2">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          <div class="badge badge-pink">01</div>
+          <div class="display" style="font-weight:700;font-size:14px;color:var(--dark);">商家线索智能评分</div>
+        </div>
+        <p class="body-font" style="font-size:12px;color:var(--muted);line-height:1.7;">输入品类+区域，AI 自动评估拜访价值，输出潜力评分+理由+优先顺序排列</p>
+        <div class="chip chip-pink">线索→拜访转化率 ↑</div>
+      </div>
+
+      <div class="card a-card a-pink au d3">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          <div class="badge badge-pink">02</div>
+          <div class="display" style="font-weight:700;font-size:14px;color:var(--dark);">拜访前商家速读</div>
+        </div>
+        <p class="body-font" style="font-size:12px;color:var(--muted);line-height:1.7;">拜访前 AI 自动生成一页简报：评分 / 周边竞对 / 是否已在其他平台合作</p>
+        <div class="chip chip-pink">准备时间 ↓ 80%</div>
+      </div>
+
+      <div class="card a-card a-pink au d4" style="border:1.5px solid #FFB3C1;background:#FFFBFC;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="badge badge-pink">03</div>
+            <div class="display" style="font-weight:700;font-size:14px;color:var(--dark);">业务知识即时问答</div>
+          </div>
+          <span class="tag tag-pink" style="font-size:10px;">核心</span>
+        </div>
+        <p class="body-font" style="font-size:12px;color:var(--muted);line-height:1.7;">BD 被问"佣金/活动规则"→ 秒出标准答案+话术，无需翻文件或等运营回复</p>
+        <div style="margin-top:10px;padding:8px 12px;background:#FFF0F3;border-radius:8px;font-size:11px;color:var(--muted);">
+          技术路径：RAG 知识库 + 意图识别 + 话术模板库
+        </div>
+        <div class="chip chip-pink">答疑耗时 ↓ · 话术一致性 ↑</div>
+      </div>
+
+      <div class="card a-card a-blue au d5">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          <div class="badge badge-blue">04</div>
+          <div class="display" style="font-weight:700;font-size:14px;color:var(--dark);">个性化邀约话术</div>
+        </div>
+        <p class="body-font" style="font-size:12px;color:var(--muted);line-height:1.7;">输入商家名+拒绝类型（价格/时间/已有合作）→ AI 生成针对性挽回话术+数据案例</p>
+        <div class="chip chip-blue">邀约响应率 ↑</div>
+      </div>
+
+      <div class="card a-card a-blue au d6">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          <div class="badge badge-blue">05</div>
+          <div class="display" style="font-weight:700;font-size:14px;color:var(--dark);">活动匹配智能推送</div>
+        </div>
+        <p class="body-font" style="font-size:12px;color:var(--muted);line-height:1.7;">平台上新活动 → AI 自动匹配 BD 名下哪些商家适合 → 一键邀约，不靠人工判断</p>
+        <div class="chip chip-blue">活动参与率 ↑</div>
+      </div>
+
+      <div class="card a-card a-blue au d7">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          <div class="badge badge-blue">06</div>
+          <div class="display" style="font-weight:700;font-size:14px;color:var(--dark);">商家健康度预警</div>
+        </div>
+        <p class="body-font" style="font-size:12px;color:var(--muted);line-height:1.7;">商家 GMV 连续下滑 → 自动推送给 BD + 给出 3 条行动建议，不靠 BD 自己盯数据</p>
+        <div class="chip chip-blue">主动干预率 ↑ · 流失率 ↓</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 4 · 商家营销工具
+══════════════════════════════════════════ -->
+<div class="slide s-amber" id="s3" style="padding-top:52px;">
+  <div class="deco-num" style="font-size:22vw;bottom:-10%;right:-2%;">工具</div>
+  <div style="max-width:1100px;width:100%;padding:28px 40px;position:relative;z-index:1;">
+
+    <div class="au d1" style="display:flex;align-items:center;gap:14px;margin-bottom:24px;flex-wrap:wrap;">
+      <div style="width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--amber),#EF4444);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <div>
+        <div class="mono" style="font-size:11px;color:var(--amber);font-weight:600;">方向二 · 商家营销工具</div>
+        <h2 class="display" style="font-size:26px;font-weight:800;color:var(--dark);letter-spacing:-0.02em;">4 大工具 · 深度原子场景</h2>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+
+      <div class="card au d2" style="padding:24px;border-top:4px solid var(--pink);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <div class="display" style="font-weight:800;font-size:15px;color:var(--dark);">优惠券智能设置助手</div>
+          <span class="tag tag-pink" style="font-size:10px;">高频核心</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+          <div style="display:flex;gap:8px;align-items:flex-start;">
+            <div style="padding:2px 8px;background:#FFF0F3;color:var(--pink);border-radius:6px;font-size:11px;font-weight:700;flex-shrink:0;">AI问</div>
+            <div class="body-font" style="font-size:12px;color:var(--muted);">客单价多少？新客/复购？预算？活动周期？</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:flex-start;">
+            <div style="padding:2px 8px;background:#FFB3C1;color:#fff;border-radius:6px;font-size:11px;font-weight:700;flex-shrink:0;">推荐</div>
+            <div class="body-font" style="font-size:12px;color:var(--dark);font-weight:500;">基于品类均值+历史数据 → "满88减15"，预测核销率34%</div>
+          </div>
+        </div>
+        <div style="padding:8px 12px;background:#FFF5F7;border-radius:8px;font-size:11px;color:var(--muted);">深度：上线后 A/B 测两种券结构，AI 自动出结论</div>
+        <div class="chip chip-pink">核销率 · 新增支付订单数</div>
+      </div>
+
+      <div class="card au d3" style="padding:24px;border-top:4px solid var(--green);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <div class="display" style="font-weight:800;font-size:15px;color:var(--dark);">拼单返现智能策划</div>
+        </div>
+        <div class="body-font" style="font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:12px;">
+          AI 识别「客单价低 + 社交属性强 + 复购高」商家定向推荐<br/>
+          智能设置人数门槛和返现比例<br/>
+          <strong style="color:var(--dark);">预测参加后 GMV 增量，让商家看到"能多赚多少"</strong>
+        </div>
+        <div style="padding:8px 12px;background:#F0FDF4;border-radius:8px;font-size:11px;color:var(--muted);">关键：可视化预期收益 = 商家愿意参与的核心动因</div>
+        <div class="chip chip-green">拼团完成率 · 增量 GMV</div>
+      </div>
+
+      <div class="card au d4" style="padding:24px;border-top:4px solid var(--blue);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <div class="display" style="font-weight:800;font-size:15px;color:var(--dark);">免单工具 · 门槛智能定价</div>
+        </div>
+        <div class="body-font" style="font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:12px;">
+          AI 帮商家计算：每 X 单免1单的<strong style="color:var(--dark);">边际成本 vs 流量增量</strong>哪个组合最优<br/>
+          自动生成活动宣传文案 + 海报<br/>
+          实时监测活动期 vs 非活动期进店量变化
+        </div>
+        <div class="chip chip-blue">进店量 · 获客成本</div>
+      </div>
+
+      <div class="card au d5" style="padding:24px;border-top:4px solid var(--purple);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <div class="display" style="font-weight:800;font-size:15px;color:var(--dark);">店铺专区 · 选品顾问</div>
+          <span class="tag tag-purple" style="font-size:10px;">数据驱动</span>
+        </div>
+        <div class="body-font" style="font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:12px;">
+          AI 分析：哪些商品「点击多但购买少」→ 最适合放专区加折扣<br/>
+          自动排序：转化潜力高的商品排前面<br/>
+          每周动态更新推荐，持续优化
+        </div>
+        <div class="chip chip-purple">专区商品转化率提升幅度</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 5 · 深挖案例
+══════════════════════════════════════════ -->
+<div class="slide s-blue" id="s4" style="padding-top:52px;">
+  <div class="deco-num" style="font-size:18vw;top:10%;right:-3%;">深挖</div>
+  <div style="max-width:1100px;width:100%;padding:28px 40px;position:relative;z-index:1;">
+
+    <div class="au d1" style="margin-bottom:22px;">
+      <span class="tag tag-blue" style="margin-bottom:10px;display:inline-flex;">深度拆解</span>
+      <h2 class="display" style="font-size:26px;font-weight:800;color:var(--dark);letter-spacing:-0.02em;">以「优惠券智能设置」为例：完整产品设计思路</h2>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+      <div class="au d2">
+        <div class="body-font" style="font-weight:600;font-size:14px;color:var(--dark);margin-bottom:14px;">产品交互流程</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;gap:12px;align-items:stretch;">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:0;">
+              <div style="width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--pink),#FF8FAD);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;flex-shrink:0;">1</div>
+              <div style="width:2px;flex:1;background:#E2E8F0;margin:4px 0;"></div>
+            </div>
+            <div class="card" style="flex:1;padding:12px 16px;margin-bottom:0;">
+              <div class="display" style="font-weight:700;font-size:13px;color:var(--dark);">AI 对话收集信息</div>
+              <div class="body-font" style="font-size:12px;color:var(--muted);margin-top:2px;">客单价？新客/复购？预算？活动周期？</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:stretch;">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:0;">
+              <div style="width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--pink),#FF8FAD);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;flex-shrink:0;">2</div>
+              <div style="width:2px;flex:1;background:#E2E8F0;margin:4px 0;"></div>
+            </div>
+            <div class="card" style="flex:1;padding:12px 16px;">
+              <div class="display" style="font-weight:700;font-size:13px;color:var(--dark);">基于数据推荐 2-3 个方案</div>
+              <div class="body-font" style="font-size:12px;color:var(--muted);margin-top:2px;">参考品类均值+同类商家历史，每个方案附预测核销率</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:stretch;">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:0;">
+              <div style="width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--pink),#FF8FAD);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;flex-shrink:0;">3</div>
+              <div style="width:2px;flex:1;background:#E2E8F0;margin:4px 0;"></div>
+            </div>
+            <div class="card" style="flex:1;padding:12px 16px;">
+              <div class="display" style="font-weight:700;font-size:13px;color:var(--dark);">商家一键确认上线</div>
+              <div class="body-font" style="font-size:12px;color:var(--muted);margin-top:2px;">预览 → 确认 → 自动配置，全程无需手动填表单</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div style="width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--green),#059669);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;flex-shrink:0;">4</div>
+            <div class="card" style="flex:1;padding:12px 16px;border:1.5px solid #86EFAC;">
+              <div class="display" style="font-weight:700;font-size:13px;color:var(--dark);">自动 A/B 测试 + 持续优化</div>
+              <div class="body-font" style="font-size:12px;color:var(--muted);margin-top:2px;">AI 追踪核销率，7天后自动出结论哪个方案更优</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="au d3" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card" style="padding:20px;">
+          <div class="display" style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:14px;">度量指标体系</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#F0F9FF;border-radius:8px;">
+              <span class="body-font" style="font-size:12px;color:var(--muted);">优惠券核销率</span>
+              <span class="mono" style="font-size:12px;color:#0369A1;font-weight:600;">目标 &gt;30%</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#F0F9FF;border-radius:8px;">
+              <span class="body-font" style="font-size:12px;color:var(--muted);">新增支付订单数</span>
+              <span class="mono" style="font-size:12px;color:#0369A1;font-weight:600;">vs 活动前基线</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#F0F9FF;border-radius:8px;">
+              <span class="body-font" style="font-size:12px;color:var(--muted);">AI 推荐采纳率</span>
+              <span class="mono" style="font-size:12px;color:#0369A1;font-weight:600;">评估工具价值</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#F0F9FF;border-radius:8px;">
+              <span class="body-font" style="font-size:12px;color:var(--muted);">商家自助完成率</span>
+              <span class="mono" style="font-size:12px;color:#0369A1;font-weight:600;">BD人工介入 ↓</span>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="padding:20px;">
+          <div class="display" style="font-weight:700;font-size:14px;color:var(--dark);margin-bottom:12px;">产品迭代路径（MVP → 规模化）</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;gap:10px;align-items:center;">
+              <div style="padding:5px 12px;background:#FFF0F3;color:var(--pink);border-radius:8px;font-size:12px;font-weight:600;font-family:'Rubik',sans-serif;white-space:nowrap;">MVP</div>
+              <div class="body-font" style="font-size:12px;color:var(--muted);">固定3种方案供商家选择</div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <div style="padding:5px 12px;background:#E0F2FE;color:#0369A1;border-radius:8px;font-size:12px;font-weight:600;font-family:'Rubik',sans-serif;white-space:nowrap;">V2</div>
+              <div class="body-font" style="font-size:12px;color:var(--muted);">对话式个性化推荐</div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <div style="padding:5px 12px;background:#DCFCE7;color:#166534;border-radius:8px;font-size:12px;font-weight:600;font-family:'Rubik',sans-serif;white-space:nowrap;">V3</div>
+              <div class="body-font" style="font-size:12px;color:var(--muted);">自动 A/B 测 + 策略闭环优化</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 6 · 联动闭环
+══════════════════════════════════════════ -->
+<div class="slide s-green" id="s5" style="padding-top:52px;">
+  <div class="deco-num" style="font-size:20vw;bottom:-12%;left:-3%;">GMV</div>
+  <div style="max-width:1000px;width:100%;padding:28px 40px;position:relative;z-index:1;text-align:center;">
+
+    <div class="au d1" style="margin-bottom:28px;">
+      <span class="tag tag-green" style="margin-bottom:12px;display:inline-flex;">产品逻辑</span>
+      <h2 class="display" style="font-size:32px;font-weight:800;color:var(--dark);letter-spacing:-0.02em;">两个方向 · 一个数据闭环</h2>
+    </div>
+
+    <div class="au d2" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:center;margin-bottom:24px;">
+      <div class="card" style="padding:22px 16px;text-align:center;">
+        <div style="width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--pink),#FF8FAD);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        </div>
+        <div class="display" style="font-size:13px;font-weight:700;color:var(--dark);margin-bottom:4px;">BD 用 AI 工具</div>
+        <div class="body-font" style="font-size:11px;color:var(--muted);">高效邀约商家参活动</div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        <div class="body-font" style="font-size:11px;color:var(--muted);">商家入驻<br/>参活动</div>
+      </div>
+      <div class="card" style="padding:22px 16px;text-align:center;">
+        <div style="width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--amber),#EF4444);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        </div>
+        <div class="display" style="font-size:13px;font-weight:700;color:var(--dark);margin-bottom:4px;">商家用营销工具</div>
+        <div class="body-font" style="font-size:11px;color:var(--muted);">优惠券/拼单/免单</div>
+      </div>
+      <div class="card" style="padding:22px 16px;text-align:center;border:2px solid #86EFAC;">
+        <div style="width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--green),#059669);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        </div>
+        <div class="display" style="font-size:13px;font-weight:700;color:var(--dark);margin-bottom:4px;">消费者转化 ↑</div>
+        <div class="body-font" style="font-size:11px;color:var(--muted);">GMV 增长</div>
+      </div>
+    </div>
+
+    <!-- Feedback loop -->
+    <div class="card au d3" style="padding:16px 24px;display:inline-flex;align-items:center;gap:12px;margin-bottom:28px;max-width:700px;width:100%;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      <span class="body-font" style="font-size:13px;color:var(--muted);text-align:left;">哪类活动对哪类商家最有效 → <strong style="color:var(--dark);">数据回流</strong> → AI 自动优化推荐策略 → 两侧工具同步变好</span>
+    </div>
+
+    <div class="au d4" style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+      <div class="card" style="padding:16px 20px;text-align:center;min-width:180px;">
+        <div class="body-font" style="font-size:11px;color:var(--muted);margin-bottom:6px;">方向一核心指标</div>
+        <div class="display" style="font-weight:800;color:var(--pink);font-size:16px;">AI 作业渗透率</div>
+        <div class="body-font" style="font-size:11px;color:var(--muted);margin-top:4px;">BD 用 AI 完成的作业占比</div>
+      </div>
+      <div class="card" style="padding:16px 20px;text-align:center;min-width:180px;">
+        <div class="body-font" style="font-size:11px;color:var(--muted);margin-bottom:6px;">方向二核心指标</div>
+        <div class="display" style="font-weight:800;color:var(--amber);font-size:16px;">支付转化率</div>
+        <div class="body-font" style="font-size:11px;color:var(--muted);margin-top:4px;">工具带来的增量 GMV</div>
+      </div>
+      <div class="card" style="padding:16px 20px;text-align:center;min-width:180px;">
+        <div class="body-font" style="font-size:11px;color:var(--muted);margin-bottom:6px;">联动指标</div>
+        <div class="display" style="font-weight:800;color:var(--green);font-size:16px;">工具自助完成率</div>
+        <div class="body-font" style="font-size:11px;color:var(--muted);margin-top:4px;">商家/BD 不依赖人工比例</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 7 · 经验匹配
+══════════════════════════════════════════ -->
+<div class="slide s-purple" id="s6" style="padding-top:52px;">
+  <div class="deco-num" style="font-size:20vw;bottom:-10%;right:-3%;">ME</div>
+  <div style="max-width:1100px;width:100%;padding:28px 40px;position:relative;z-index:1;">
+
+    <div class="au d1" style="margin-bottom:24px;">
+      <span class="tag tag-purple" style="margin-bottom:10px;display:inline-flex;">经验匹配</span>
+      <h2 class="display" style="font-size:26px;font-weight:800;color:var(--dark);letter-spacing:-0.02em;">我做过的项目 × 这个岗位需要的能力</h2>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:18px;">
+
+      <div class="card au d2" style="padding:24px;border-top:4px solid var(--pink);">
+        <div class="mono" style="font-size:10px;color:var(--pink);font-weight:600;letter-spacing:0.06em;margin-bottom:10px;">医美智能客服 · RAG+Agent</div>
+        <div class="display" style="font-weight:800;font-size:14px;color:var(--dark);margin-bottom:10px;">直接迁移 → BD 业务知识问答</div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;">
+          <div class="body-font" style="font-size:12px;color:var(--muted);display:flex;gap:6px;"><span style="color:var(--pink);flex-shrink:0;font-weight:700;">→</span>RAG 知识库建设 + 意图识别</div>
+          <div class="body-font" style="font-size:12px;color:var(--muted);display:flex;gap:6px;"><span style="color:var(--pink);flex-shrink:0;font-weight:700;">→</span>Agent 对话流（5类意图+兜底）</div>
+          <div class="body-font" style="font-size:12px;color:var(--muted);display:flex;gap:6px;"><span style="color:var(--pink);flex-shrink:0;font-weight:700;">→</span>槽位采集 → 自动触发 CRM 建档</div>
+        </div>
+        <div style="padding:10px 14px;background:#FFF5F7;border-radius:10px;">
+          <div class="mono" style="font-size:11px;color:var(--muted);">意图准确率 <strong style="color:var(--pink);">91%</strong> · 独立接待率 <strong style="color:var(--pink);">75%</strong> · 线索效率 <strong style="color:var(--pink);">↑5倍</strong></div>
+        </div>
+      </div>
+
+      <div class="card au d3" style="padding:24px;border-top:4px solid var(--blue);">
+        <div class="mono" style="font-size:10px;color:var(--blue);font-weight:600;letter-spacing:0.06em;margin-bottom:10px;">AI 助教 · 多智能体评分系统</div>
+        <div class="display" style="font-weight:800;font-size:14px;color:var(--dark);margin-bottom:10px;">迁移 → AI 工具评测 + 迭代方法</div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;">
+          <div class="body-font" style="font-size:12px;color:var(--muted);display:flex;gap:6px;"><span style="color:var(--blue);flex-shrink:0;font-weight:700;">→</span>结构化 Prompt（角色/任务/格式/反例）</div>
+          <div class="body-font" style="font-size:12px;color:var(--muted);display:flex;gap:6px;"><span style="color:var(--blue);flex-shrink:0;font-weight:700;">→</span>Bad Case 分析 + 系统性拆解</div>
+          <div class="body-font" style="font-size:12px;color:var(--muted);display:flex;gap:6px;"><span style="color:var(--blue);flex-shrink:0;font-weight:700;">→</span>多维评估指标体系建立</div>
+        </div>
+        <div style="padding:10px 14px;background:#F0F9FF;border-radius:10px;">
+          <div class="mono" style="font-size:11px;color:var(--muted);">5轮迭代 · 一致率 <strong style="color:var(--blue);">67%→85%</strong> · 幻觉率 <strong style="color:var(--blue);">&lt;5%</strong></div>
+        </div>
+      </div>
+
+      <div class="card au d4" style="padding:24px;border-top:4px solid var(--purple);">
+        <div class="mono" style="font-size:10px;color:var(--purple);font-weight:600;letter-spacing:0.06em;margin-bottom:10px;">GEO Monitor · B端 SaaS 产品</div>
+        <div class="display" style="font-weight:800;font-size:14px;color:var(--dark);margin-bottom:10px;">迁移 → 商家数据产品设计</div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;">
+          <div class="body-font" style="font-size:12px;color:var(--muted);display:flex;gap:6px;"><span style="color:var(--purple);flex-shrink:0;font-weight:700;">→</span>多维数据看板设计</div>
+          <div class="body-font" style="font-size:12px;color:var(--muted);display:flex;gap:6px;"><span style="color:var(--purple);flex-shrink:0;font-weight:700;">→</span>数据 → 可落地建议的转化</div>
+          <div class="body-font" style="font-size:12px;color:var(--muted);display:flex;gap:6px;"><span style="color:var(--purple);flex-shrink:0;font-weight:700;">→</span>0→1 商业化产品全流程</div>
+        </div>
+        <div style="padding:10px 14px;background:#FAF5FF;border-radius:10px;">
+          <div class="mono" style="font-size:11px;color:var(--muted);">打通获取→注册→<strong style="color:var(--purple);">付费订阅</strong>完整路径</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card au d5" style="padding:16px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+      <div class="body-font" style="font-size:13px;color:var(--dark);flex:1;min-width:260px;line-height:1.7;">
+        <strong>核心优势：</strong>RAG + Agent 有落地经验，评测体系会建，数据驱动迭代有方法论，B端产品从0到1做过。
+        <br/><span style="color:var(--muted);font-size:12px;">缺口：商家营销工具策划无直接经验 → 通过用户研究 + 产品设计框架补足</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <span class="tag tag-green" style="font-size:11px;">RAG / Agent 落地</span>
+        <span class="tag tag-green" style="font-size:11px;">评测体系</span>
+        <span class="tag tag-green" style="font-size:11px;">数据驱动</span>
+        <span class="tag tag-blue" style="font-size:11px;">0→1 B端产品</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end deck -->
+
+<script>
+const deck = document.getElementById('deck');
+const slides = document.querySelectorAll('.slide');
+const navSteps = document.querySelectorAll('.nav-step');
+const bar = document.getElementById('progress-bar');
+const total = slides.length;
+let current = 0;
+
+function goTo(n) {
+  n = Math.max(0, Math.min(total - 1, n));
+  current = n;
+  deck.scrollTo({ top: n * window.innerHeight, behavior: 'smooth' });
+  updateUI();
+}
+
+function updateUI() {
+  navSteps.forEach((s, i) => s.classList.toggle('active', i === current));
+  bar.style.width = `${((current + 1) / total) * 100}%`;
+
+  slides.forEach((s, i) => {
+    if (i === current) {
+      s.classList.add('active');
+    } else {
+      s.classList.remove('active');
+      s.querySelectorAll('.au, .ai').forEach(el => {
+        el.style.opacity = '0';
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.style.animation = '';
+      });
+    }
+  });
+}
+
+let ticking = false;
+deck.addEventListener('scroll', () => {
+  if (!ticking) {
+    requestAnimationFrame(() => {
+      const idx = Math.round(deck.scrollTop / window.innerHeight);
+      if (idx !== current) { current = idx; updateUI(); }
+      ticking = false;
+    });
+    ticking = true;
+  }
+});
+
+document.addEventListener('keydown', e => {
+  const map = { ArrowDown:1, ArrowRight:1, PageDown:1, ArrowUp:-1, ArrowLeft:-1, PageUp:-1 };
+  if (map[e.key] !== undefined) { e.preventDefault(); goTo(current + map[e.key]); }
+  if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+  if (e.key === 'End') { e.preventDefault(); goTo(total - 1); }
+});
+
+updateUI();
+slides[0].classList.add('active');
+</script>
+</body>
+</html>
